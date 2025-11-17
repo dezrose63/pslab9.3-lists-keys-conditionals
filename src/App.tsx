@@ -1,7 +1,6 @@
 import { useState } from "react";
 import TaskList, { type Task, type TaskStatus } from "./components/TaskList";
 
-
 function App() {
   const [tasks, setTasks] = useState<Task[]>([
     {
@@ -49,19 +48,24 @@ function App() {
     },
   ]);
 
- 
-  const onDelete = () => {};
+  const onDelete = (taskId: string) => {
+    setTasks((prev) => prev.filter((t) => t.id !== taskId));
+  };
 
   const onStatusChange = (taskId: string, newStatus: TaskStatus) => {
-    setTasks(prevTasks => prevTasks.map(task => (
-      task.id === taskId ? {...task, status: newStatus}: task
-    )))    
+    setTasks((prevTasks) =>
+      prevTasks.map((task) =>
+        task.id === taskId ? { ...task, status: newStatus } : task
+      )
+    );
   };
 
   return (
     <div className="flex flex-col items-center justify-center bg-zinc-900 text-white h-full">
-      <h1 className="x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border">Tasks Manager App</h1>
-	
+      <h1 className="x:tracking-tight x:text-slate-900 x:dark:text-slate-100 x:font-semibold x:target:animate-[fade-in_1.5s] x:mt-10 x:border-b x:pb-1 x:text-3xl nextra-border">
+        Tasks Manager App
+      </h1>
+
       <TaskList
         tasks={tasks}
         onDelete={onDelete}

@@ -1,8 +1,13 @@
 import TaskFilter from "./TaskFilter";
 import TaskItem from "./TaskItem";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 
 export type TaskStatus = "pending" | "in-progress" | "completed";
+
+export interface TaskFilters {
+  status?: TaskStatus;
+  priority?: "low" | "medium" | "high";
+}
 
 export interface Task {
   id: string;
@@ -25,53 +30,46 @@ export interface TaskListProps {
 // 4. Implement the filter feature
 
 function TaskList({ tasks, onStatusChange, onDelete }: TaskListProps) {
-  const [filteredTasks, setFilteredTasks] = useState<Task[]>(tasks);
+  const [filters, setFilters] = useState<TaskFilters>({});
 
-  //
-  const onFilterChange = (filters: {
-    status?: TaskStatus;
-    priority?: "low" | "medium" | "high";
-  }) => {
-
-
-    const results = tasks.filter((task) => {
+  const filteredTasks = useMemo(() => {
+    return tasks.filter((task) => {
       if (filters.status && filters.priority) {
         return (
-          task.status === filters.status && task.priority == filters.priority
+          task.status === filters.status && task.priority === filters.priority
         );
       }
 
-      if (filters.status) {
-        return task.status === filters.status;
-      }
+      if (filters.status) return task.status === filters.status;
 
-      if (filters.priority) {
-        return task.priority === filters.priority;
-      }
+      if (filters.priority) return task.priority === filters.priority;
 
-      if (!filters.status && !filters.priority) {
-        return true;
-      }
+      return true;
     });
+  }, [tasks, filters]);
 
- 
-    setFilteredTasks(results);
-    return results;
+  const handleFilterChange = (newFilters: TaskFilters) => {
+    setFilters(newFilters);
   };
 
   return (
     <div>
-     
-      <TaskFilter onFilterChange={onFilterChange} />
+      <TaskFilter onFilterChange={handleFilterChange} />
 
-      {filteredTasks.map((task) => (
-        <TaskItem
-          task={task}
-          key={task.id}
-          onStatusChange={onStatusChange}
-          onDelete={onDelete}
-        />
-      ))}
+      {filteredTasks.length === 0 ? (
+        <div className="p-4 text-sm text-gray-300">
+          No tasks match these filters.
+        </div>
+      ) : (
+        filteredTasks.map((task) => (
+          <TaskItem
+            task={task}
+            key={task.id}
+            onStatusChange={onStatusChange}
+            onDelete={onDelete}
+          />
+        ))
+      )}
     </div>
   );
 }
